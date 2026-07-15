@@ -2,8 +2,27 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>樂健屋 工具中心</title>
+
+<!-- PWA Manifest -->
+<link rel="manifest" href="manifest.json">
+
+<!-- Theme -->
+<meta name="theme-color" content="#2e7d32">
+<meta name="msapplication-navbutton-color" content="#2e7d32">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<!-- iOS PWA -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="樂健屋">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-startup-image" href="splash.png">
+
+<!-- Favicon -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
 <style>
   :root{
     --green:#2e7d32;--green-light:#4caf50;--green-bg:#e8f5e9;
@@ -12,12 +31,19 @@
     --radius:14px;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  body{background:#f0f4f0;font-family:'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei',sans-serif;min-height:100vh;}
+  body{
+    background:#f0f4f0;
+    font-family:'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei',sans-serif;
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
 
   /* ── Header ── */
   header{
     background:linear-gradient(135deg,#1b5e20 0%,#2e7d32 60%,#388e3c 100%);
-    color:white;padding:28px 20px 36px;text-align:center;
+    color:white;
+    padding:calc(28px + env(safe-area-inset-top)) 20px 36px;
+    text-align:center;
     position:relative;overflow:hidden;
   }
   header::before{
@@ -28,7 +54,10 @@
     content:'';position:absolute;bottom:-60px;left:-20px;width:200px;height:200px;
     border-radius:50%;background:rgba(255,255,255,0.04);
   }
-  .logo{font-size:2.8rem;margin-bottom:6px;}
+
+  /* LOGO 區 */
+  .logo-wrap{margin-bottom:10px;display:flex;justify-content:center;}
+  .logo-svg{width:72px;height:72px;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.3));}
   .brand{font-size:1.5rem;font-weight:700;letter-spacing:2px;}
   .tagline{font-size:0.82rem;opacity:0.75;margin-top:4px;}
   .hdate{font-size:0.78rem;opacity:0.65;margin-top:10px;}
@@ -45,7 +74,6 @@
   /* ── Grid ── */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   .grid.single{grid-template-columns:1fr;}
-  .grid.triple{grid-template-columns:1fr 1fr 1fr;}
 
   /* ── Card ── */
   .card{
@@ -54,9 +82,10 @@
     display:flex;flex-direction:column;gap:8px;
     border:2px solid transparent;transition:all 0.18s;
     position:relative;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
   }
   .card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.13);}
-  .card:active{transform:translateY(0);}
+  .card:active{transform:scale(0.97);box-shadow:var(--shadow);}
   .card.green{border-color:var(--green);}
   .card.green::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--green);}
   .card.orange{border-color:var(--orange);}
@@ -65,10 +94,6 @@
   .card.blue::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue);}
   .card.red{border-color:var(--red);}
   .card.red::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--red);}
-  .card.gray{border-color:var(--border);}
-  .card.gray::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:#bdbdbd;}
-  .card.coming{opacity:0.55;cursor:default;}
-  .card.coming:hover{transform:none;box-shadow:var(--shadow);}
 
   .card-ico{font-size:2rem;line-height:1;}
   .card-name{font-size:1rem;font-weight:700;color:#222;}
@@ -78,21 +103,22 @@
     border-radius:20px;align-self:flex-start;margin-top:2px;
   }
   .badge-new{background:#e8f5e9;color:var(--green);}
-  .badge-coming{background:#f5f5f5;color:#999;}
-  .badge-ext{background:#e3f2fd;color:var(--blue);}
 
-  /* ── 外部連結小卡 ── */
-  .ext-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
-  .ext-card{
-    background:white;border-radius:10px;box-shadow:var(--shadow);
-    padding:14px 12px;text-align:center;text-decoration:none;color:inherit;
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    transition:all 0.16s;border:1.5px solid var(--border);
+  /* ── 安裝提示橫幅 ── */
+  #installBanner{
+    display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+    background:#1b5e20;color:white;padding:12px 20px;border-radius:24px;
+    box-shadow:0 4px 20px rgba(0,0,0,0.3);z-index:999;
+    display:none;align-items:center;gap:12px;font-size:0.88rem;
+    max-width:calc(100vw - 28px);
   }
-  .ext-card:hover{transform:translateY(-2px);border-color:#aaa;}
-  .ext-ico{font-size:1.6rem;}
-  .ext-name{font-size:0.78rem;font-weight:600;color:#333;}
-  .ext-sub{font-size:0.68rem;color:#aaa;}
+  #installBanner.show{display:flex;}
+  #installBanner button{
+    background:rgba(255,255,255,0.25);border:none;color:white;
+    padding:6px 14px;border-radius:14px;cursor:pointer;font-size:0.85rem;font-weight:700;
+    white-space:nowrap;
+  }
+  #installBanner .ib-close{background:transparent;padding:4px 8px;opacity:0.7;}
 
   /* ── 底部 ── */
   footer{text-align:center;padding:20px;font-size:0.72rem;color:#bbb;}
@@ -101,11 +127,38 @@
 <body>
 
 <header>
-  <div class="logo">🏪</div>
+  <!-- SVG LOGO（忠實還原品牌識別） -->
+  <div class="logo-wrap">
+    <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Mask：從白色圓角矩形中切出三個凹槽 -->
+        <mask id="slotMask">
+          <rect width="100" height="100" fill="white"/>
+          <!-- 左槽 -->
+          <rect x="14" y="17" width="20" height="63" rx="7" fill="black"/>
+          <!-- 中槽 -->
+          <rect x="40" y="17" width="20" height="63" rx="7" fill="black"/>
+          <!-- 右槽 -->
+          <rect x="66" y="17" width="20" height="63" rx="7" fill="black"/>
+        </mask>
+      </defs>
+      <!-- 白色圓角矩形外框（三個凹槽透出綠色背景） -->
+      <rect x="6" y="8" width="88" height="84" rx="18" fill="white" mask="url(#slotMask)"/>
+      <!-- 橘色方塊（左槽頂部） -->
+      <rect x="17" y="20" width="14" height="14" rx="3" fill="#F57C00"/>
+    </svg>
+  </div>
   <div class="brand">樂健屋 工具中心</div>
   <div class="tagline">樂健屋・直營 / 加盟 管理平台</div>
   <div class="hdate" id="hdate"></div>
 </header>
+
+<!-- 安裝提示 -->
+<div id="installBanner">
+  <span>📲 加入主畫面，像 App 一樣使用</span>
+  <button id="btnInstall">安裝</button>
+  <button class="ib-close" id="btnCloseInstall">✕</button>
+</div>
 
 <main>
 
@@ -143,7 +196,6 @@
     </a>
   </div>
 
-
   <!-- 叫貨系統 -->
   <div class="section-title">🛒 叫貨</div>
   <div class="grid single">
@@ -167,14 +219,12 @@
     <a class="card green" href="https://script.google.com/macros/s/AKfycbx-ZKAu9qkYNs38XWho6Rnhghm3J99lq0Tpp_MUecWSKRK4Ql6UxJgb01d6Mw9hmSge/exec" target="_blank">
       <div class="card-ico">🗓️</div>
       <div class="card-name">排班管理</div>
-      <div class="card-desc">員工班表・工時統計・計時薪資</div>
+      <div class="card-desc">員工休假・出勤統計・積假管理</div>
       <span class="card-badge badge-new">新功能</span>
     </a>
   </div>
 
-
 </main>
-
 
 <footer>© 樂健屋 · 工具中心 · <span id="fyear"></span></footer>
 
@@ -182,7 +232,7 @@
 // ── 時間 ──
 (function(){
   function upd(){
-    const n=new Date();
+    var n=new Date();
     document.getElementById('hdate').textContent=
       n.toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric',weekday:'long'})+
       '　'+n.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'});
@@ -191,6 +241,50 @@
   upd(); setInterval(upd,60000);
 })();
 
+// ── Service Worker ──
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(r){console.log('SW registered');})
+      .catch(function(e){console.log('SW error',e);});
+  });
+}
+
+// ── PWA 安裝提示（Android Chrome）──
+var deferredPrompt;
+var banner=document.getElementById('installBanner');
+var btnInstall=document.getElementById('btnInstall');
+var btnClose=document.getElementById('btnCloseInstall');
+
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();
+  deferredPrompt=e;
+  // 只顯示一次
+  if(!localStorage.getItem('pwa_dismissed')){
+    setTimeout(function(){banner.classList.add('show');},2000);
+  }
+});
+
+btnInstall.addEventListener('click',function(){
+  banner.classList.remove('show');
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(r){
+      if(r.outcome==='accepted') localStorage.setItem('pwa_installed','1');
+      deferredPrompt=null;
+    });
+  }
+});
+
+btnClose.addEventListener('click',function(){
+  banner.classList.remove('show');
+  localStorage.setItem('pwa_dismissed','1');
+});
+
+window.addEventListener('appinstalled',function(){
+  banner.classList.remove('show');
+  console.log('PWA installed');
+});
 </script>
 </body>
 </html>
