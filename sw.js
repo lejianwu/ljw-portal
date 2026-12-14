@@ -1,5 +1,5 @@
 // 樂健屋 Service Worker
-const CACHE = 'lejianwu-v1';
+const CACHE = 'lejianwu-v2'; // 2026-12-14 更新收班檢查連結，改版本號讓手機抓新頁面
 const ASSETS = [
   './',
   './index.html',
